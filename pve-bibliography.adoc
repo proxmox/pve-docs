@@ -33,6 +33,11 @@ endif::manvolnum[]
   Linux Solutions (LRS-TEK), 2016.
   ASIN B01BBVQZT6
 
+- [[[Gabriel26]]] Marco Gabriel
+  'Proxmox VE: Das umfassende Handbuch'
+  Rheinwerk Computing, 2026.
+  ISBN 978-3-367-10461-1
+
 [bibliography]
 .Books about related technology
 
