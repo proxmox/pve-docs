@@ -28,7 +28,7 @@ endif::manvolnum[]
   Packt Publishing, 2016.
   ISBN 978-1783981786
 
-- [[[Surber16]]]] Lee R. Surber.
+- [[[Surber16]]] Lee R. Surber.
   'Virtualization Complete: Business Basic Edition'.
   Linux Solutions (LRS-TEK), 2016.
   ASIN B01BBVQZT6
@@ -37,10 +37,10 @@ endif::manvolnum[]
 .Books about related technology
 
 - [[[Hertzog13]]] Raphaël Hertzog, Roland Mas., Freexian SARL
-  https://debian-handbook.info/get[The Debian Administrator\'s Handbook: Debian Bullseye from Discovery to Mastery],
+  https://debian-handbook.info/get[The Debian Administrator\'s Handbook: Debian Bullseye from Discovery to Mastery].
   Freexian, 2021.
   ISBN 979-10-91414-20-3
-  
+
 - [[[Bir96]]] Kenneth P. Birman.
   'Building Secure and Reliable Network Applications'.
   Manning Publications Co, 1996.
@@ -62,7 +62,7 @@ endif::manvolnum[]
   ISBN 978-1783985623
 
 - [[[Singh16]]] Karan Signh.
-  'Ceph Cookbook'
+  'Ceph Cookbook'.
   Packt Publishing, 2016.
   ISBN 978-1784393502
 
@@ -83,7 +83,7 @@ endif::manvolnum[]
   ISBN 978-1449316389
 
 - [[[Kreibich10]]] Jay A. Kreibich.
-  'Using SQLite',
+  'Using SQLite'.
   O'Reilly and Associates, 2010.
   ISBN 978-0596521189
 
