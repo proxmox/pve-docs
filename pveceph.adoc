@@ -1767,6 +1767,100 @@ these Proxmox VE details:
 Use manual key-rotation or cipher-restriction commands only with a complete,
 tested recovery plan that covers every item above.
 
+[[pveceph_maintenance_updates]]
+Maintenance Updates
+~~~~~~~~~~~~~~~~~~~
+
+Routine {pve} and Ceph updates within the same major releases (for example,
+security fixes or point-release updates) can be applied while keeping the
+cluster online.
+
+NOTE: This procedure covers routine maintenance updates only. Major {pve}
+upgrades and major Ceph release upgrades require additional steps and are not
+covered here. Follow the corresponding
+{webwiki-url}Category:Upgrade[{pve} upgrade guide] or
+{webwiki-url}Category:Ceph_Upgrade[Ceph upgrade guide] instead.
+
+Before starting, verify in the **Ceph** status panel in the web interface (or
+with `ceph -s`) that the cluster is healthy (`HEALTH_OK`) and all PGs are
+`active+clean`. For point-release updates, also check the
+{webwiki-url}Roadmap[{pve} Roadmap] for any known issues.
+
+.Updates Requiring a Reboot
+When updates include a new kernel or other components that require a reboot,
+update one node at a time. Do not reboot multiple nodes simultaneously, as
+dropping below `min_size` replicas or losing monitor quorum halts cluster I/O:
+
+. Set the global `noout` flag so Ceph does not rebalance data while a node is
+  restarting. In the web interface, open **Ceph -> OSD** and click
+  **Manage Global Flags**, or run:
++
+[source,bash]
+----
+ceph osd set noout
+----
+
+. For each node in turn:
+.. Migrate guests off the node or put it into
+   xref:ha_manager_node_maintenance[HA maintenance mode].
+.. Install available updates via **Updates** in the web interface, or with
+   `apt update` and `apt full-upgrade` (see
+   xref:system_software_updates[System Software Updates]).
+.. Reboot the node so it loads the updated kernel and restarts all Ceph
+   services cleanly.
+.. Wait until the **Ceph** status panel (or `ceph -s`) shows all services and
+   OSDs on the node back up, all PGs `active+clean`, and `noout` as the only
+   remaining warning before moving on to the next node.
+
+. After all nodes have been updated, unset the `noout` flag via
+  **Ceph -> OSD -> Manage Global Flags** in the web interface, or with:
++
+[source,bash]
+----
+ceph osd unset noout
+----
+
+.Ceph-Only Updates (No Reboot Required)
+If no reboot is needed and Ceph packages were updated, install the updates on
+your nodes and use the built-in rolling bulk restart so running daemons load
+the new binaries without manually setting global `noout`. Each bulk restart
+checks cluster health before starting, restarts daemons one by one, and waits
+for the previous daemon to return and for Ceph's `ok-to-stop` check to pass
+before stopping the next:
+
+* **MON, MGR, and MDS:** In **Ceph -> Monitor** (for MON and MGR) and
+  **Ceph -> CephFS** (for MDS), click **Cluster-wide Bulk Restart**.
+* **OSDs:** In **Ceph -> OSD**, click **Bulk Restart OSDs**. You can target a
+  single node or select **all nodes (cluster-wide)**, and enable
+  **only outdated OSD versions** to restart only OSDs whose running version
+  differs from the installed `ceph-osd` package. Per-OSD `noout` is applied
+  automatically for the targeted OSDs and cleared on completion or clean abort.
+
+On the CLI, the same rolling restarts are available as worker tasks:
+
+[source,bash]
+----
+# Cluster-wide rolling restart for MON, MGR, MDS, or OSD:
+pvesh create /cluster/ceph/restart-bulk --service-type <mon|mgr|mds|osd>
+
+# Per-node rolling restart of outdated OSDs only:
+pvesh create /nodes/<node>/ceph/restart-bulk --service-type osd --only-outdated 1
+----
+
+Pass `--dry-run 1` to preview the restart order without restarting any daemon.
+If a per-node OSD bulk restart is interrupted (for example, by a host crash or
+`SIGKILL`), resume it from its saved checkpoint with `--resume 1` on the
+per-node endpoint, which also clears the per-OSD `noout` flags on completion.
+If you do not intend to resume, clear any remaining per-OSD `noout` flags
+manually with `ceph osd unset-group noout osd.<id> ...` and remove the saved
+checkpoint with `ceph config-key rm pve/ceph-bulk-restart/node/<node>`.
+
+.Verification
+Confirm in the **Ceph** status panel (or with `ceph -s`) that the cluster
+returns to `HEALTH_OK`, and check the **Version** columns under
+**Ceph -> Monitor**, **Ceph -> OSD**, and **Ceph -> CephFS** (or `ceph
+versions`) to verify that all daemons run the expected Ceph version.
+
 [[pveceph_shutdown]]
 Shutdown {pve} + Ceph HCI Cluster
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
