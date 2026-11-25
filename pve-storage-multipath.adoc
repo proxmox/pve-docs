@@ -136,9 +136,9 @@ Growing a LUN
 ~~~~~~~~~~~~~
 
 . Grow the LUN on the array. Never shrink a LUN in use.
-. On Fibre Channel nodes, rescan each path of the LUN with
-  `echo 1 > /sys/block/<path>/device/rescan`, for example for `sdc`. iSCSI
-  storages rescan by themselves.
+. On every node, rescan each path of the LUN with
+  `echo 1 > /sys/block/<path>/device/rescan`, for example for `sdc`. For iSCSI,
+  `iscsiadm -m session --rescan` rescans all active sessions at once.
 . Wait until `multipath -ll <wwid>` or *Node -> SAN* shows the new size on every
   node. A map grows once all its paths have grown; if it does not, run
   `multipathd resize map <map>`.
