@@ -1,3 +1,18 @@
+pve-docs (9.3.1) trixie; urgency=medium
+
+  * refresh and add user interface screenshots:
+    * backup: guest identity: add screenshot of the identity window
+    * user management: add screenshots for API tokens and the token policy
+    * storage: add screenshots of the guided setup and the SAN panels, the
+      storage list and the add wizard
+    * ha-manager: add screenshots for the affinity rules
+    * ha-manager: drop screenshots of the removed HA groups panel
+    * tree-wide: update to the current web interface
+
+  * backup: guest identity: describe the info icon on the guest summary
+
+ -- Proxmox Support Team <support@proxmox.com>  Wed, 25 Nov 2026 12:29:50 +0100
+
 pve-docs (9.3.0) trixie; urgency=medium
 
   * bump for Proxmox VE 9.3.
