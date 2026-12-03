@@ -88,7 +88,9 @@ on all hosts, remove its storage references and use *Wipe* under *Node -> SAN*
 as `root@pam`. The wipe removes partition tables and file system and LVM
 signatures, and zeroes the start of the LUN; it is not a secure erase. It
 refuses a LUN that a process on the node has open, but cannot detect every user,
-nor any on other hosts. Other nodes can still show the old usage afterwards.
+nor any on other hosts. Other nodes can still show the old usage afterwards. To
+delete or recreate the volume on the array instead of reusing the LUN in place,
+follow xref:storage_multipath_remove[Removing a LUN] on all nodes first.
 
 Without the guided setup, add an iSCSI storage under *Datacenter -> Storage ->
 Add -> iSCSI* with *Multipath* enabled and *Use LUNs directly* cleared, then an
@@ -138,7 +140,8 @@ Growing a LUN
 . Grow the LUN on the array. Never shrink a LUN in use.
 . On every node, rescan each path of the LUN with
   `echo 1 > /sys/block/<path>/device/rescan`, for example for `sdc`. For iSCSI,
-  `iscsiadm -m session --rescan` rescans all active sessions at once.
+  `iscsiadm -m session --rescan` rescans every LUN on all active sessions, not
+  only the grown one; prefer the per-path rescan when targeting a single LUN.
 . Wait until `multipath -ll <wwid>` or *Node -> SAN* shows the new size on every
   node. A map grows once all its paths have grown; if it does not, run
   `multipathd resize map <map>`.
@@ -149,8 +152,16 @@ Removing a LUN
 ~~~~~~~~~~~~~~
 
 These steps retire a LUN together with its LVM storage. {pve} never flushes a
-map or removes a WWID by itself. A map that queues I/O without paths can hang
-guests and LVM commands, so switch it to fail I/O before unmapping the LUN:
+map or removes a WWID by itself. Destroying a volume group, for example under
+*Node -> Disks -> LVM*, does not detach the LUN from Linux or multipath either.
+To reuse a LUN in place, use *Wipe* under *Node -> SAN* instead, see
+xref:storage_multipath_setup[Setting Up Shared LVM]. Follow these steps on all
+nodes before deleting or recreating a volume on the array, especially when
+reusing the same LUN number, so no host keeps a stale multipath map for that LUN
+ID.
+
+A map that queues I/O without paths can hang guests and LVM commands, so switch
+it to fail I/O before unmapping the LUN:
 
 . Stop all users of the LUN on all hosts. Remove the storage with
   `pvesm remove <storage>` and run `vgchange -an <vg>` on every node. Both keep
